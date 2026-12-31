@@ -1,4 +1,5 @@
 const colors = ['#ff73bb', '#ffe183', '#fff2dc'];
+const orbitColors = ['#ff91c7', '#ffcf8e', '#d1a7ff'];
 
 export class Effects {
   constructor(canvas) {
@@ -12,6 +13,11 @@ export class Effects {
 
   hit(view, impact) {
     if (impact.impulse < 1.8) return;
+    const portal = ['PortalIn', 'PortalOut', 'ReturnPortal'].includes(impact.kind);
+    if (portal) {
+      if (!this.reduced) this.tidalSparks(view, impact);
+      return;
+    }
     const p = view.project(impact.position);
     const next = view.project({
       x: impact.position.x + impact.normal.x,
@@ -19,14 +25,26 @@ export class Effects {
     });
     const angle = Math.atan2(next.y - p.y, next.x - p.x);
     const strength = Math.min(1, impact.impulse / 26);
-    const portal = ['PortalIn', 'PortalOut', 'ReturnPortal'].includes(impact.kind);
-    const hue = ['Bumper', 'PortalIn', 'Spring'].includes(impact.kind) ? 0 : 1;
-    const count = (this.reduced ? 3 : 6) + Math.round(strength * (portal ? 9 : 6));
-    this.burst(p, angle, portal ? Math.PI * 2 : 2.0, count, strength, hue);
+    const hue = ['Bumper', 'Spring'].includes(impact.kind) ? 0 : 1;
+    const count = (this.reduced ? 3 : 6) + Math.round(strength * 6);
+    this.burst(p, angle, 2.0, count, strength, hue);
     if (!this.reduced) {
       this.sparks.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: .28, maxLife: .28, size: 9 + strength * 14,
         hue, ring: true });
     }
+  }
+
+  tidalSparks(view, impact) {
+    const center = view.project(impact.position, .72);
+    const edge = view.project({ x: impact.position.x + 1, depth: impact.position.depth }, .72);
+    const unit = Math.hypot(edge.x - center.x, edge.y - center.y);
+    const outward = impact.kind === 'PortalOut';
+    for (let i = 0; i < 15; i++) {
+      const life = .34 + Math.random() * .33;
+      this.sparks.push({ x: center.x, y: center.y, life, maxLife: life, size: unit * (.93 + Math.random() * .98),
+        angle: i * 2.39996, outward, tint: orbitColors[i % orbitColors.length], orbit: true });
+    }
+    if (this.sparks.length > 220) this.sparks.splice(0, this.sparks.length - 220);
   }
 
   burst(p, angle, spread, count, strength, hue) {
@@ -77,6 +95,24 @@ export class Effects {
       if (p.life <= 0) { this.sparks.splice(i, 1); continue; }
       const fade = p.life / p.maxLife;
       ctx.globalAlpha = Math.min(1, fade * 1.9);
+      if (p.orbit) {
+        const flight = 1 - fade;
+        const direction = p.outward ? -1 : 1;
+        ctx.strokeStyle = p.tint;
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        for (let step = 0; step < 4; step++) {
+          const travel = Math.max(0, flight - step * .035);
+          const radius = p.size * (.15 + .85 * (p.outward ? travel : 1 - travel));
+          const angle = p.angle + direction * travel * (2.9 + travel * 2.2);
+          const x = p.x + Math.cos(angle) * radius;
+          const y = p.y + (Math.sin(angle) * .48 + Math.cos(angle) * .16) * radius;
+          if (step === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        continue;
+      }
       ctx.fillStyle = ctx.strokeStyle = colors[p.hue];
       if (p.ring) {
         ctx.beginPath();

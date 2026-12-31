@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
+import { Wormholes } from './wormholes.js';
 
 const pink = 0xff599f;
 const gold = 0xffda62;
@@ -21,6 +22,7 @@ export class PinballView {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.22;
     this.world = new THREE.Scene();
+    this.wormholes = new Wormholes(this.world);
     this.camera = new THREE.PerspectiveCamera(36, 1, 12, 160);
     this.offset = new THREE.Vector3(7.4, 54.5, 61.5);
     this.target = new THREE.Vector3(-.12, -.18, -10.21);
@@ -152,6 +154,7 @@ export class PinballView {
       this.labels.clear();
     }
     this.board = board;
+    this.wormholes.reset();
     this.boardGeometries = new Set();
     this.rings = new Map();
     this.fixture = new THREE.Group();
@@ -260,8 +263,8 @@ export class PinballView {
         this.bar(this.fixed, point(p.x, p.depth - d), point(p.x, p.depth + d), .044, height, height + .017, this.material(cream, .4, .1, .37));
       }
     });
-    this.portal(this.fixed, b.sidePortal, .53, pink);
-    this.portal(this.fixed, b.sidePortalExit, .53, gold);
+    this.wormholes.add(this.fixture, b.sidePortal, 'entrance', 3.75);
+    this.wormholes.add(this.fixture, b.sidePortalExit, 'exit', 3.35);
     b.boostPads.forEach((p, i) => this.pad(p, b.boostAims[i], 3));
     b.magnets.forEach((p, i) => this.pad(p, point(b.magnetPolarity[i], 0), 1));
     b.slingshots.forEach(triangle => {
@@ -280,22 +283,6 @@ export class PinballView {
       this.fixture.add(rotor);
       this.rotors.push(rotor);
     });
-  }
-
-  portal(group, p, radius, color) {
-    this.disc(group, p, radius * .91, .155, .175, this.material(0x270c29));
-    const light = this.material(color, .39, .22, .65);
-    this.ring(group, p, radius * 1.04, .239, light, .055);
-    this.ring(group, p, radius * .73, .19, light, .019);
-    for (let arm = 0; arm < 2; arm++) {
-      const spiral = [];
-      for (let step = 0; step < 13; step++) {
-        const amount = step / 12, angle = arm * Math.PI + amount * 2.02;
-        const r = radius * (.16 + amount * .56);
-        spiral.push(point(p.x + Math.cos(angle) * r, p.depth + Math.sin(angle) * r));
-      }
-      this.path(group, spiral, .029, .181, .198, light);
-    }
   }
 
   pad(p, aim, arrows) {
@@ -332,9 +319,7 @@ export class PinballView {
       this.bar(cap, point(-.24, -.19), point(.24, .19), .053, .247, .267, ink);
       this.bar(cap, point(-.24, .19), point(.24, -.19), .053, .247, .267, ink);
       group.add(cap);
-      const mouth = new THREE.Group();
-      this.portal(mouth, point(0, b.returnMouths[i].depth - p.depth), .72, 0xf06bbe);
-      group.add(mouth);
+      const mouth = this.wormholes.add(this.fixture, b.returnMouths[i], 'return', Math.min(2.9, b.lanePitch * 1.12));
       const badge = this.put(group, plane, this.label(b.numbers[i]), point(0, -.77), .35, .96, .49, 1);
       this.fixture.add(group);
       this.holes.push({ number: b.numbers[i], group, cap, mouth, badge });
@@ -471,6 +456,7 @@ export class PinballView {
     this.rotors.forEach((rotor, index) => { rotor.rotation.y = frame.rotors[index] || 0; });
 
     for (const event of frame.impacts) {
+      this.wormholes.react(event, this.time);
       this.shake = Math.min(.9, Math.max(this.shake, event.impulse / 26));
       const mesh = this.flashes[event.bumper];
       if (mesh) {
@@ -502,6 +488,7 @@ export class PinballView {
     this.camera.lookAt(this.target.x + this.focusX + 1.4 * jitterX, this.target.y + 1.4 * jitterY, this.target.z);
     this.camera.fov = this.viewFov + this.zoom;
     this.camera.updateProjectionMatrix();
+    this.wormholes.update(this.camera, this.time);
     this.renderer.render(this.world, this.camera);
   }
 

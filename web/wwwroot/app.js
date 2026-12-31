@@ -1,5 +1,5 @@
-import { PinballView } from './scene.js';
-import { Effects, Impacts } from './effects.js';
+import { PinballView } from './scene.js?v=wormholes';
+import { Effects, Impacts } from './effects.js?v=wormholes';
 
 const byId = id => document.getElementById(id);
 const ui = Object.fromEntries([
