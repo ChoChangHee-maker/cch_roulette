@@ -171,13 +171,13 @@ export class PinballView {
   buildCabinet() {
     const b = this.board;
     const bands = [
-      [-.84, .56, -1.08, -.76, 0x2a0f1b], [-.94, .68, -.86, -.43, 0x4d1732],
-      [-.87, .63, -.46, .012, 0x933861], [-.74, .49, -.025, .074, 0xb88042],
-      [-.72, .39, .062, .13, 0x582841]
+      [-.84, .56, -1.08, -.76, 0x2a0f1b, .045], [-.94, .68, -.86, -.43, 0x4d1732, .045],
+      [-.87, .63, -.46, .012, 0x933861, .045], [-.74, .49, -.025, .074, 0xb88042, .045],
+      [-.72, .39, .062, .13, 0x582841, .008]
     ];
-    for (const [front, edge, low, high, color] of bands) {
+    for (const [front, edge, low, high, color, bevel] of bands) {
       this.prism(this.fixed, this.rounded(b.left - edge, b.right + edge, front, b.fieldTop + edge, .91),
-        low, high, this.material(color, .44, .24), .045);
+        low, high, this.material(color, .44, .24), bevel);
     }
     const outside = this.rounded(b.left - .19, b.right + .24, -.51, b.fieldTop + .23, .69);
     const rail = [point(b.right + .24, .27), ...outside.slice(0, outside.findIndex(p => p.depth <= .22))];
