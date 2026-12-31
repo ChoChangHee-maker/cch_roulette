@@ -1,0 +1,12 @@
+{
+  "name": "gift-pinball-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node tools/stage-assets.mjs"
+  },
+  "dependencies": {
+    "three": "0.184.0"
+  }
+}
