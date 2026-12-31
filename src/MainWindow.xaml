@@ -1,0 +1,246 @@
+<Window x:Class="GiftPinball.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:GiftPinball"
+        Title="디집어지는 개발관리부 선물교환식" Icon="GiftPinball.ico" Width="1220" Height="820"
+        MinWidth="840" MinHeight="620" WindowStartupLocation="CenterScreen"
+        Background="#240D1B" Foreground="{StaticResource Paper}" FontFamily="{StaticResource EventFont}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        PreviewKeyDown="OnKeyDown" PreviewKeyUp="OnKeyUp" Deactivated="OnDeactivated">
+  <Window.Resources>
+    <Style x:Key="SmallLabel" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="{StaticResource Faded}"/>
+    </Style>
+    <Style x:Key="Panel" TargetType="Border">
+      <Setter Property="BorderBrush" Value="{StaticResource Stroke}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="18"/>
+      <Setter Property="Background" Value="#361429"/>
+    </Style>
+  </Window.Resources>
+  <Grid x:Name="Root">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <Grid Margin="22,14,22,14">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <TextBlock x:Name="EventTitle" Text="디집어지는 개발관리부 선물교환식" Foreground="{StaticResource Gold}"
+                 FontWeight="Bold" FontSize="27" LineHeight="34" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                 Margin="0,0,14,0"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="SoundButton" Content="효과음 켬" Click="ToggleAudio" Margin="0,0,8,0"/>
+        <Button x:Name="FullscreenButton" Content="전체 화면" Click="ToggleFullscreen" ToolTip="F11" Margin="0,0,8,0"/>
+        <Button x:Name="SettingsButton" Content="추첨 설정" Click="OpenSettings"/>
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Row="1" Margin="22,0,22,20">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="16"/>
+        <ColumnDefinition Width="278"/>
+      </Grid.ColumnDefinitions>
+
+      <Border x:Name="PlayPanel" Style="{StaticResource Panel}" Background="#2E1325"
+              PreviewMouseLeftButtonDown="StartPull" PreviewMouseMove="DragPull"
+              PreviewMouseLeftButtonUp="ReleasePull" LostMouseCapture="LostPull">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <Border x:Name="TableFrame" CornerRadius="17,17,0,0" ClipToBounds="True">
+            <Border.Background>
+              <RadialGradientBrush Center=".52,.43" GradientOrigin=".52,.43" RadiusX=".76" RadiusY=".77">
+                <GradientStop Color="#61254C" Offset="0"/>
+                <GradientStop Color="#3A1930" Offset=".57"/>
+                <GradientStop Color="#220C1E" Offset="1"/>
+              </RadialGradientBrush>
+            </Border.Background>
+            <Grid>
+              <Viewport3D x:Name="TableView" ClipToBounds="False" IsHitTestVisible="False"/>
+              <local:TableEffects x:Name="EffectsLayer" ClipToBounds="True" IsHitTestVisible="False"/>
+              <Border Background="#EF33152C" BorderBrush="#A45375" BorderThickness="1" CornerRadius="13"
+                      Padding="11,5" Margin="14,13,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+                <TextBlock x:Name="StageLabel" Foreground="{StaticResource Mint}" FontWeight="SemiBold" FontSize="13"/>
+              </Border>
+              <Border x:Name="DeviceCue" Visibility="Collapsed" Background="#EA42132B" BorderBrush="#B66270"
+                      BorderThickness="1" CornerRadius="12" Padding="10,5" Margin="0,13,14,0"
+                      HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False">
+                <TextBlock x:Name="DeviceCueText" Foreground="{StaticResource Gold}" FontSize="13" FontWeight="Bold"/>
+              </Border>
+              <Canvas x:Name="ConfettiLayer" IsHitTestVisible="False" ClipToBounds="True"/>
+              <Border x:Name="ResultCard" Visibility="Collapsed" Background="#F0441934" Padding="26,16,26,19"
+                      BorderBrush="#F6CB68" BorderThickness="1.5" CornerRadius="22" MinWidth="235"
+                      HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                  <TextBlock x:Name="ResultCaption" Text="뽑은 선물 번호" Foreground="{StaticResource Gold}"
+                             FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="ResultNumber" Foreground="{StaticResource Paper}"
+                             FontSize="88" Margin="0,-10,0,-8" FontWeight="Normal" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="ResultCount" Foreground="{StaticResource Faded}" FontSize="13"
+                             HorizontalAlignment="Center" Margin="0,0,0,15"/>
+                  <Button x:Name="ResultAction" Style="{StaticResource PrimaryButton}" Click="AdvanceRound"
+                          Content="다음 참가자"/>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Border>
+
+          <Border Grid.Row="1" Background="#361429" CornerRadius="0,0,17,17" Padding="16,11"
+                  BorderBrush="#6F3454" BorderThickness="0,1,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="150"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock x:Name="LaunchTitle" Text="손잡이를 아래로 당겨 발사" Foreground="{StaticResource Paper}"
+                           FontSize="15" FontWeight="Bold" TextWrapping="Wrap"/>
+                <TextBlock Text="마우스로 당겼다 놓기  ·  Space 길게 눌렀다 놓기" FontSize="12"
+                           Foreground="{StaticResource Faded}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <DockPanel Margin="0,0,0,5">
+                  <TextBlock x:Name="PowerLabel" DockPanel.Dock="Right" Text="0%" Foreground="{StaticResource Gold}"
+                             FontWeight="Bold" HorizontalAlignment="Right"/>
+                  <TextBlock x:Name="PowerCaption" Text="발사 세기" Style="{StaticResource SmallLabel}"/>
+                </DockPanel>
+                <Border Background="#260D21" CornerRadius="4" Height="8">
+                  <Grid x:Name="PowerTrack" ClipToBounds="True">
+                    <Border x:Name="PowerFill" HorizontalAlignment="Left" Width="0" CornerRadius="4">
+                      <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                          <GradientStop Color="#F0529D" Offset="0"/>
+                          <GradientStop Color="#FFA28D" Offset=".7"/>
+                          <GradientStop Color="#FFE480" Offset="1"/>
+                        </LinearGradientBrush>
+                      </Border.Background>
+                    </Border>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="2" Style="{StaticResource Panel}" Padding="15">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Border CornerRadius="13" Padding="13,10,13,9" BorderBrush="#965374" BorderThickness="1">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#6F284D" Offset="0"/>
+                <GradientStop Color="#471E39" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+            <StackPanel>
+              <TextBlock Text="최근 선물 번호" FontSize="14" Foreground="#FFE0E5" HorizontalAlignment="Center"/>
+              <TextBlock x:Name="LatestWinner" Text="—" Foreground="{StaticResource Gold}"
+                         FontSize="62" FontWeight="Normal" HorizontalAlignment="Center" Margin="0,-6,0,-4"/>
+            </StackPanel>
+          </Border>
+
+          <UniformGrid Grid.Row="1" Columns="2" Margin="0,11,0,0">
+            <Border Background="#2B1123" CornerRadius="9" Padding="9,7" Margin="0,0,4,0">
+              <StackPanel>
+                <TextBlock Text="참여 인원" Style="{StaticResource SmallLabel}"/>
+                <TextBlock x:Name="ParticipantLabel" FontSize="19" FontWeight="Bold" Margin="0,1,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border Background="#2B1123" CornerRadius="9" Padding="9,7" Margin="4,0,0,0">
+              <StackPanel>
+                <TextBlock Text="다음 차례" Style="{StaticResource SmallLabel}"/>
+                <TextBlock x:Name="PrizeLabel" FontSize="19" FontWeight="Bold" Margin="0,1,0,0"/>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+          <TextBlock Grid.Row="2" x:Name="ModeLabel" Style="{StaticResource SmallLabel}" Margin="1,9,0,0" TextWrapping="Wrap"/>
+          <DockPanel Grid.Row="3" Margin="1,16,0,8" LastChildFill="True">
+            <TextBlock x:Name="HistoryCount" DockPanel.Dock="Right" Foreground="{StaticResource Faded}"
+                       FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <TextBlock Text="참가자 → 선물" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+          </DockPanel>
+
+          <Border Grid.Row="4" Background="#2A1022" BorderThickness="1" BorderBrush="#713C56" CornerRadius="10"
+                  Padding="7,5">
+            <Grid>
+              <TextBlock x:Name="EmptyHistory" Text="발사한 참가자와 받은 선물 번호가 표시됩니다." Margin="6,9"
+                         Style="{StaticResource SmallLabel}" TextWrapping="Wrap"/>
+              <ScrollViewer x:Name="HistoryScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="HistoryItems">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Background="#59243F" BorderBrush="#8F4567" BorderThickness="1"
+                              CornerRadius="8" Padding="8,5" MinWidth="37" Margin="3">
+                        <TextBlock Text="{Binding}" HorizontalAlignment="Center"
+                                   Foreground="{StaticResource Mint}" FontSize="15" FontWeight="SemiBold"/>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+          <Grid Grid.Row="5" Margin="0,11,0,0">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <UniformGrid Columns="2">
+              <Button x:Name="RepositionButton" Content="장치 재배치" Click="RepositionDevices" Margin="0,0,4,0" Padding="7,9"/>
+              <Button x:Name="ResetButton" Content="새 추첨" Click="ResetSession" Margin="4,0,0,0" Padding="7,9"/>
+            </UniformGrid>
+            <TextBlock Grid.Row="1" x:Name="SaveWarning" Visibility="Collapsed" Margin="1,7,0,0"
+                       TextWrapping="Wrap" Foreground="#FFBA9A" FontSize="12"/>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <Grid x:Name="SettingsScreen" Grid.RowSpan="2" Background="#CC210C1B" Visibility="Collapsed" Panel.ZIndex="3">
+      <Border Style="{StaticResource Panel}" Background="#44213A" Padding="24,19" CornerRadius="19"
+              Width="445" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="510" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel>
+            <TextBlock Text="추첨 설정" FontSize="25" FontWeight="Bold" Margin="0,0,0,13"/>
+            <Label Content="참여 인원" Target="{Binding ElementName=ParticipantsInput}" Foreground="{StaticResource Paper}" Padding="0,0,0,5"/>
+            <TextBox x:Name="ParticipantsInput" MaxLength="3" MaxWidth="140" HorizontalAlignment="Left" MinWidth="100"/>
+            <Label Content="참여 번호 · 발사 순서" Target="{Binding ElementName=PlayerNumbersInput}" Foreground="{StaticResource Paper}" Padding="0,12,0,5"/>
+            <TextBox x:Name="PlayerNumbersInput" Height="52" MaxLength="8000" AcceptsReturn="True"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+            <TextBlock Text="예시  3, 1, 4, 2  ·  비우면 1번부터 차례대로"
+                       Style="{StaticResource SmallLabel}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+            <Label Content="선물 번호" Target="{Binding ElementName=GiftNumbersInput}" Foreground="{StaticResource Paper}" Padding="0,12,0,5"/>
+            <TextBox x:Name="GiftNumbersInput" Height="52" MaxLength="8000" AcceptsReturn="True"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+            <TextBlock Text="비우면 참여 번호와 같은 번호를 사용합니다."
+                       Style="{StaticResource SmallLabel}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+            <CheckBox x:Name="PresetCheck" Content="선물 번호를 입력한 순서대로 공개" FontSize="14"
+                      Foreground="{StaticResource Paper}"/>
+            <TextBlock x:Name="SettingsError" Visibility="Collapsed" Foreground="#FFBA9A" FontSize="13"
+                       TextWrapping="Wrap" Margin="0,10,0,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+              <Button Content="취소" Click="CloseSettings" Margin="0,0,8,0"/>
+              <Button Content="적용" Click="ApplySettings" Style="{StaticResource PrimaryButton}"/>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

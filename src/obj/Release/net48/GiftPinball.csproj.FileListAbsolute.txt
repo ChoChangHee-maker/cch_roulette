@@ -1,0 +1,16 @@
+E:\roulette\src\bin\Release\net48\GiftPinball.exe.config
+E:\roulette\src\bin\Release\net48\GiftPinball.exe
+E:\roulette\src\obj\Release\net48\GiftPinball.csproj.AssemblyReference.cache
+E:\roulette\src\obj\Release\net48\MainWindow.baml
+E:\roulette\src\obj\Release\net48\App.baml
+E:\roulette\src\obj\Release\net48\MainWindow.g.cs
+E:\roulette\src\obj\Release\net48\App.g.cs
+E:\roulette\src\obj\Release\net48\GiftPinball_MarkupCompile.cache
+E:\roulette\src\obj\Release\net48\GiftPinball.g.resources
+E:\roulette\src\obj\Release\net48\GiftPinball.GeneratedMSBuildEditorConfig.editorconfig
+E:\roulette\src\obj\Release\net48\GiftPinball.AssemblyInfoInputs.cache
+E:\roulette\src\obj\Release\net48\GiftPinball.AssemblyInfo.cs
+E:\roulette\src\obj\Release\net48\GiftPinball.csproj.CoreCompileInputs.cache
+E:\roulette\src\obj\Release\net48\GiftPinball.exe
+E:\roulette\src\obj\Release\net48\GeneratedInternalTypeHelper.g.cs
+E:\roulette\src\obj\Release\net48\GiftPinball_MarkupCompile.lref

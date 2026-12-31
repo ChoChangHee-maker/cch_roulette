@@ -1,0 +1,13 @@
+E:\roulette\work\bin\BoardFinal\BoardVerification.exe.config
+E:\roulette\work\bin\BoardFinal\BoardVerification.exe
+E:\roulette\work\bin\BoardFinal\BoardVerification.pdb
+E:\roulette\work\bin\BoardFinal\GiftPinball.exe
+E:\roulette\work\bin\BoardFinal\GiftPinball.exe.config
+E:\roulette\work\obj\Release\net48\BoardVerification.csproj.AssemblyReference.cache
+E:\roulette\work\obj\Release\net48\BoardVerification.GeneratedMSBuildEditorConfig.editorconfig
+E:\roulette\work\obj\Release\net48\BoardVerification.AssemblyInfoInputs.cache
+E:\roulette\work\obj\Release\net48\BoardVerification.AssemblyInfo.cs
+E:\roulette\work\obj\Release\net48\BoardVerification.csproj.CoreCompileInputs.cache
+E:\roulette\work\obj\Release\net48\BoardVerification.csproj.CopyComplete
+E:\roulette\work\obj\Release\net48\BoardVerification.exe
+E:\roulette\work\obj\Release\net48\BoardVerification.pdb

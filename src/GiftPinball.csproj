@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>GiftPinball</AssemblyName>
+    <RootNamespace>GiftPinball</RootNamespace>
+    <ApplicationIcon>GiftPinball.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Runtime.Serialization" />
+    <Resource Include="GiftPinball.ico" />
+    <Resource Include="TableGrade.ps" />
+    <Resource Include="PlayfieldArtwork.png" />
+  </ItemGroup>
+</Project>
+
+

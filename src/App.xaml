@@ -1,0 +1,71 @@
+<Application x:Class="GiftPinball.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Application.Resources>
+    <FontFamily x:Key="EventFont">Gungsuh</FontFamily>
+    <SolidColorBrush x:Key="Ink" Color="#311324" />
+    <SolidColorBrush x:Key="Paper" Color="#FFF5EC" />
+    <SolidColorBrush x:Key="Faded" Color="#E0B0C8" />
+    <SolidColorBrush x:Key="Mint" Color="#FFB1DA" />
+    <SolidColorBrush x:Key="Gold" Color="#FFE17C" />
+    <SolidColorBrush x:Key="Stroke" Color="#7F4363" />
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#592640"/>
+      <Setter Property="Foreground" Value="{StaticResource Paper}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Stroke}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="15,9"/>
+      <Setter Property="FontFamily" Value="{StaticResource EventFont}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" CornerRadius="10" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                    Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+              <Grid>
+                <Border x:Name="Highlight" CornerRadius="5" Background="White" Opacity="0" Margin="-6,-4"/>
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Highlight" Property="Opacity" Value=".12"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Highlight" Property="Background" Value="Black"/>
+                <Setter TargetName="Highlight" Property="Opacity" Value=".12"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Gold}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Surface" Property="Opacity" Value=".45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Foreground" Value="#311324"/>
+      <Setter Property="Background" Value="{StaticResource Gold}"/>
+      <Setter Property="BorderBrush" Value="#FFF0AB"/>
+      <Setter Property="Padding" Value="22,11"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="FontFamily" Value="{StaticResource EventFont}"/>
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="Foreground" Value="{StaticResource Paper}"/>
+      <Setter Property="Background" Value="#2B1228"/>
+      <Setter Property="BorderBrush" Value="#9A5776"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="9,7"/>
+      <Setter Property="CaretBrush" Value="{StaticResource Paper}"/>
+      <Setter Property="SelectionBrush" Value="#A44473"/>
+    </Style>
+  </Application.Resources>
+</Application>
