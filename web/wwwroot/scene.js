@@ -4,6 +4,7 @@ import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 const pink = 0xff599f;
 const gold = 0xffda62;
 const cream = 0xffefd9;
+const ballColors = [0xff7ab7, 0xffd960, 0x8af1fa, 0xb4ed8e, 0xcab2ff, 0xff9e77].map(color => new THREE.Color(color));
 const plane = new THREE.PlaneGeometry(1, 1);
 const cylinder = new THREE.CylinderGeometry(1, 1, 1, 24);
 const cube = new THREE.BoxGeometry(1, 1, 1);
@@ -42,6 +43,8 @@ export class PinballView {
     this.artMaterial = new THREE.MeshBasicMaterial({ map: this.art, toneMapped: false });
     this.shadowTexture = this.makeShadow();
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(.195, 26, 18), this.material(0xebe1eb, .18, .48));
+    this.roundMarkers = [];
+    this.roundTransform = new THREE.Matrix4();
     this.ballShadow = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: this.shadowTexture, transparent: true, depthWrite: false }));
     this.ballShadow.rotation.x = -Math.PI / 2;
     this.ballShadow.scale.set(.79, .65, 1);
@@ -418,11 +421,45 @@ export class PinballView {
     return THREE.MathUtils.radToDeg(2 * Math.atan(tangent * 1.045));
   }
 
+  renderRound(balls) {
+    this.roundMarkers.length = 0;
+    if (!balls?.length) {
+      if (this.roundMesh) this.roundMesh.count = 0;
+      return;
+    }
+    if (!this.roundMesh || this.roundMesh.instanceMatrix.count < balls.length) {
+      if (this.roundMesh) {
+        this.world.remove(this.roundMesh);
+        this.roundMesh.dispose();
+        this.roundMesh.geometry.dispose();
+      }
+      this.roundMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.195, 16, 12), this.material(0xffffff, .27, .22), balls.length);
+      this.roundMesh.frustumCulled = false;
+      this.roundMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.world.add(this.roundMesh);
+    }
+    const mesh = this.roundMesh;
+    mesh.count = balls.length;
+    balls.forEach(({ player, slot, position, height, onRail }, index) => {
+      if (onRail) {
+        const space = clamp((this.board.gateHinge.depth - position.depth) / 2.8, 0, 1);
+        position = point(position.x, position.depth + (slot % 12) * .53 * space);
+      }
+      const tint = ballColors[(player - 1) % ballColors.length];
+      mesh.setMatrixAt(index, this.roundTransform.makeTranslation(position.x, height, -position.depth));
+      mesh.setColorAt(index, tint);
+      this.roundMarkers.push({ position, height, player, color: '#' + tint.getHexString() });
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceColor.needsUpdate = true;
+  }
+
   render(frame, displayedPower, ballVisible, dt) {
     if (!this.board) return;
     this.time += dt;
     const b = this.board;
-    this.ball.visible = this.ballShadow.visible = ballVisible;
+    this.ball.visible = this.ballShadow.visible = ballVisible && !frame.round;
+    this.renderRound(frame.round?.balls);
     this.ball.position.copy(xyz(frame.position, frame.height));
     this.ballShadow.position.copy(xyz(frame.position, .168));
     if (frame.direction && frame.speed > .08) {

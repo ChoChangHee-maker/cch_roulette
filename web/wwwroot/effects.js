@@ -104,6 +104,27 @@ export class Effects {
     }
     ctx.globalAlpha = 1;
   }
+
+  labelBalls(view) {
+    const ctx = this.ctx;
+    const width = this.canvas.clientWidth, height = this.canvas.clientHeight;
+    const occupied = new Set();
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const marker of view.roundMarkers) {
+      const p = view.project(marker.position, marker.height + .35);
+      if (p.x < 14 || p.x > width - 14 || p.y < 12 || p.y > height - 12) continue;
+      const cell = Math.round(p.x / 19) + ':' + Math.round(p.y / 13);
+      if (occupied.has(cell)) continue;
+      occupied.add(cell);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#2b1123';
+      ctx.fillStyle = marker.color;
+      ctx.strokeText(marker.player, p.x, p.y);
+      ctx.fillText(marker.player, p.x, p.y);
+    }
+  }
 }
 
 export class Impacts {

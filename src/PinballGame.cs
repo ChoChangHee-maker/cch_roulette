@@ -75,6 +75,18 @@ namespace GiftPinball
             SetBoard(board);
         }
 
+        public PinballGame(Random random, PinballGame template)
+        {
+            this.random = random;
+            Board = template.Board;
+            colliders = template.colliders;
+            dividers = template.dividers;
+            sidePortalTrigger = template.sidePortalTrigger;
+            padTriggers = template.padTriggers;
+            magnetTriggers = template.magnetTriggers;
+            InitializeBall();
+        }
+
         public BoardLayout Board { get; private set; }
         public BallState State { get; private set; }
         public V2 Position { get; private set; }
@@ -95,6 +107,8 @@ namespace GiftPinball
             : FloorHeight + hopHeight;
         public event Action<PinballImpact> Impact;
         public event Action RailReturned;
+        public event Action<int> GiftEntered;
+        public Predicate<int> CanEnterGift { get; set; }
 
         public void SetBoard(BoardLayout board)
         {
@@ -111,14 +125,19 @@ namespace GiftPinball
             padTriggers = new Capsule[board.BoostPads.Length];
             for (int index = 0; index < padTriggers.Length; index++)
                 padTriggers[index] = MakeTrigger(board.BoostPads[index], BoardLayout.PadRadius);
-            usedPads = new bool[padTriggers.Length];
             magnetTriggers = new Capsule[board.Magnets.Length];
             for (int index = 0; index < magnetTriggers.Length; index++)
                 magnetTriggers[index] = MakeTrigger(board.Magnets[index], BoardLayout.MagnetRadius);
+            InitializeBall();
+        }
+
+        private void InitializeBall()
+        {
+            usedPads = new bool[padTriggers.Length];
             usedMagnets = new bool[magnetTriggers.Length];
-            RotorAngles = new double[board.Rotors.Length];
+            RotorAngles = new double[Board.Rotors.Length];
             rotorSpeeds = new double[RotorAngles.Length];
-            ConfigureTurn(board.Numbers);
+            ConfigureTurn(Board.Numbers);
             Reset();
         }
 
@@ -389,9 +408,10 @@ namespace GiftPinball
         private void EnterReturn(int lane, bool emergency)
         {
             returnCount++;
+            int[] exits = CanEnterGift == null ? openLanes : Array.FindAll(openLanes, IsOpen);
             // The first return travels through the full board again. Later returns re-enter an open approach.
-            assistedReturn = emergency || returnCount > 1 || openLanes.Length == 1;
-            int exitLane = openLanes[random.Next(openLanes.Length)];
+            assistedReturn = emergency || returnCount > 1 || exits.Length == 1;
+            int exitLane = exits[random.Next(exits.Length)];
             double x = Board.Cup(exitLane).X;
             V2 mouth = emergency ? Position : Board.ReturnMouth(lane);
             V2 destination = assistedReturn ? new V2(x, BoardLayout.ReturnDepth + .40)
@@ -471,7 +491,7 @@ namespace GiftPinball
                 bool claimed = false;
 
                 if (Crossing(travel, BoardLayout.ReturnDepth, out double approach, out int approachLane)
-                    && !allowed[approachLane] && approach < end)
+                    && !IsOpen(approachLane) && approach < end)
                 {
                     end = approach;
                     lane = approachLane;
@@ -480,7 +500,7 @@ namespace GiftPinball
                 {
                     end = claim;
                     lane = claimLane;
-                    claimed = allowed[claimLane];
+                    claimed = IsOpen(claimLane);
                 }
                 if (!OverObstacles && FindDevice(travel, end, out double trigger, out int device))
                 {
@@ -604,12 +624,15 @@ namespace GiftPinball
             Impact?.Invoke(new PinballImpact(Position - normal * BallRadius, normal, impulse, collider.Kind, collider.Bumper));
         }
 
+        private bool IsOpen(int lane) => allowed[lane] && (CanEnterGift == null || CanEnterGift(Board.Numbers[lane]));
+
         private void BeginDrain(int lane)
         {
             CapturedLane = lane;
             cupStart = Position;
             drainTime = hopHeight = verticalSpeed = 0;
             State = BallState.Draining;
+            GiftEntered?.Invoke(Board.Numbers[lane]);
         }
 
         private void StepDrain(double dt)

@@ -28,7 +28,8 @@ button:focus-visible, :is(input, textarea):focus-visible { outline: 2px solid va
 .app { width: min(100%, 1660px); margin-inline: auto; padding: 12px 22px 20px; }
 .header { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 42px; margin-bottom: 12px; }
 h1 { color: var(--gold); margin: 0; font-size: clamp(1.25rem, 2.8vw, 1.85rem); line-height: 1.24; }
-.actions { display: flex; gap: 7px; }
+.actions { display: flex; flex-wrap: wrap; gap: 7px; }
+#simultaneous[aria-pressed="true"] { color: #311324; background: var(--gold); border-color: #fff0ab; }
 .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 278px; gap: 16px; }
 .play-panel, .sidebar { border: 1px solid var(--line); border-radius: 17px; background: var(--panel); overflow: hidden; min-width: 0; }
 .stage {

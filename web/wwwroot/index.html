@@ -15,6 +15,7 @@
     <header class="header">
       <h1>디집어지는 개발관리부 선물교환식</h1>
       <nav class="actions" aria-label="게임 조작">
+        <button id="simultaneous" type="button" aria-pressed="false" disabled>동시 발사</button>
         <button id="sound" type="button" aria-pressed="true">효과음 켬</button>
         <button id="fullscreen" type="button">전체 화면</button>
         <button id="settings-button" type="button" disabled>추첨 설정</button>
@@ -52,7 +53,7 @@
         <div class="latest"><span>최근 선물 번호</span><strong id="latest-winner">—</strong></div>
         <div class="stats">
           <div><span>참여 인원</span><strong id="people">—</strong></div>
-          <div><span>다음 차례</span><strong id="next-player">—</strong></div>
+          <div><span id="next-label">다음 차례</span><strong id="next-player">—</strong></div>
         </div>
         <p id="mode" class="mode">닫힌 구멍과 자기 번호는 웜홀로 돌아가요</p>
         <div class="history-title"><h2>참가자 → 선물</h2><span id="history-count">0 / 0</span></div>
